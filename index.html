@@ -7068,6 +7068,29 @@ bindPrintButton(); // دوباره بعد از render برای اطمینان
   document.addEventListener('focusin', function(e){ if(e.target && e.target.tagName === 'INPUT') setNumeric(e.target); });
   new MutationObserver(function(){ numericAll(); }).observe(document.body, {childList:true, subtree:true});
   numericAll();
+  /* ---------- فیلدهای تاریخ شمسی: جداکننده / خودکار ---------- */
+  var DATE_IDS = ['startDate','endDate','birthDate'];
+  function toLatinDigits(v){
+    return String(v||'').replace(/[۰-۹]/g, function(c){ return String(c.charCodeAt(0) - 0x06F0); })
+                        .replace(/[٠-٩]/g, function(c){ return String(c.charCodeAt(0) - 0x0660); });
+  }
+  function fmtJalaliDate(v){
+    var d = toLatinDigits(v).replace(/\D/g,'').slice(0,8);
+    var out = d.slice(0,4);
+    if(d.length > 4) out += '/' + d.slice(4,6);
+    if(d.length > 6) out += '/' + d.slice(6,8);
+    return out;
+  }
+  DATE_IDS.forEach(function(id){
+    var el = document.getElementById(id);
+    if(!el) return;
+    el.setAttribute('inputmode','numeric');
+    el.setAttribute('maxlength','10');
+    el.addEventListener('input', function(){
+      var before = el.value, after = fmtJalaliDate(before);
+      if(after !== before){ el.value = after; }
+    });
+  });
   window.openResultPreview = openPreview;
 })();
 </script>
